@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NFC Vocab Card</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+SC:wght@400;700&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0f;
+    --card-bg: #141420;
+    --card-border: rgba(255,255,255,0.06);
+    --text: #e8e6f0;
+    --text-dim: #8b87a0;
+    --accent: #7c6aef;
+    --accent-glow: rgba(124,106,239,0.3);
+    --warm: #f0a858;
+    --teal: #5ad4c4;
+    --pink: #e866a0;
+    --surface: rgba(255,255,255,0.04);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  /* ===== Background Atmosphere ===== */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -40%; left: -20%;
+    width: 80vw; height: 80vw;
+    background: radial-gradient(circle, rgba(124,106,239,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -30%; right: -20%;
+    width: 60vw; height: 60vw;
+    background: radial-gradient(circle, rgba(90,212,196,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== Card Page ===== */
+  .card-page {
+    position: relative;
+    z-index: 1;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+
+  .word-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 80px var(--accent-glow);
+    animation: cardIn 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(30px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* --- Image Section --- */
+  .card-image {
+    position: relative;
+    width: 100%;
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .card-image .emoji-icon {
+    font-size: 80px;
+    filter: drop-shadow(0 4px 20px rgba(0,0,0,0.3));
+    animation: float 3s ease-in-out infinite;
+  }
+  .card-image .group-badge {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.7);
+    background: rgba(255,255,255,0.12);
+    padding: 4px 12px;
+    border-radius: 20px;
+    backdrop-filter: blur(4px);
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .card-image .gradient-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  /* --- Main Content --- */
+  .card-body {
+    padding: 28px 24px 24px;
+  }
+
+  .word-header {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    margin-bottom: 6px;
+  }
+
+  .word-english {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 36px;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 30%, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .word-pos {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    background: rgba(124,106,239,0.12);
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 6px;
+    white-space: nowrap;
+  }
+
+  .word-phonetic {
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    color: var(--text-dim);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-sound {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent);
+    background: rgba(124,106,239,0.1);
+    color: var(--accent);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .btn-sound:active {
+    transform: scale(0.9);
+    background: rgba(124,106,239,0.25);
+  }
+  .btn-sound svg { width: 18px; height: 18px; }
+
+  /* --- Definition Sections --- */
+  .def-section {
+    padding: 16px 0;
+    border-top: 1px solid var(--card-border);
+  }
+  .def-section:first-of-type {
+    border-top: none;
+    padding-top: 0;
+  }
+
+  .def-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .def-label .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .def-cn .def-label { color: var(--warm); }
+  .def-cn .dot { background: var(--warm); }
+  .def-cn .def-text {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .def-jp .def-label { color: var(--teal); }
+  .def-jp .dot { background: var(--teal); }
+  .def-jp .def-text {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .def-en .def-label { color: var(--pink); }
+  .def-en .dot { background: var(--pink); }
+  .def-en .def-text {
+    font-size: 15px;
+    color: var(--text-dim);
+    line-height: 1.7;
+    font-style: italic;
+  }
+
+  .def-example .def-label { color: var(--accent); }
+  .def-example .dot { background: var(--accent); }
+  .def-example .def-text {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.7;
+    padding-left: 12px;
+    border-left: 2px solid rgba(124,106,239,0.3);
+  }
+  .def-example .def-text .highlight {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* --- Card Footer / Nav --- */
+  .card-footer {
+    padding: 16px 24px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .nav-btns {
+    display: flex;
+    gap: 8px;
+  }
+  .nav-btn {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: var(--surface);
+    color: var(--text-dim);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .nav-btn:active {
+    background: rgba(124,106,239,0.15);
+    color: var(--accent);
+  }
+  .nav-btn svg { width: 18px; height: 18px; }
+
+  /* ===== Index Page ===== */
+  .index-page {
+    position: relative;
+    z-index: 1;
+    min-height: 100dvh;
+    padding: 48px 16px 32px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .index-title {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 32px;
+    text-align: center;
+    margin-bottom: 4px;
+    background: linear-gradient(135deg, #fff 30%, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .index-subtitle {
+    text-align: center;
+    font-size: 14px;
+    color: var(--text-dim);
+    margin-bottom: 32px;
+  }
+
+  .word-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .word-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    color: inherit;
+    animation: listIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .group-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 28px;
+    margin-bottom: 4px;
+    padding: 0 4px;
+    animation: listIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .group-header:first-child { margin-top: 0; }
+  .group-header .group-icon { font-size: 20px; }
+  .group-header .group-name {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .group-header .group-line {
+    flex: 1;
+    height: 1px;
+    background: var(--card-border);
+  }
+
+  @keyframes listIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .word-item:active {
+    transform: scale(0.98);
+    border-color: var(--accent);
+    box-shadow: 0 0 20px var(--accent-glow);
+  }
+
+  .word-item .item-emoji {
+    font-size: 32px;
+    width: 48px; height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+
+  .word-item .item-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .word-item .item-word {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 20px;
+  }
+  .word-item .item-meaning {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+  .word-item .item-arrow {
+    color: var(--text-dim);
+    flex-shrink: 0;
+  }
+
+  .nfc-instructions {
+    margin-top: 32px;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+  .nfc-instructions strong {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .nfc-instructions code {
+    font-family: 'DM Mono', monospace;
+    background: rgba(124,106,239,0.12);
+    color: var(--accent);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+    word-break: break-all;
+  }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+// ===== Word Data =====
+const GROUPS = [
+  { id: "toefl", name: "TOEFL 高频词汇", icon: "📚" },
+  { id: "gorgeous", name: "华丽 · Gorgeous", icon: "✨" }
+];
+
+const WORDS = [
+  // ===== Group 1: TOEFL 高频词汇 =====
+  {
+    id: "ubiquitous", group: "toefl",
+    emoji: "🌐",
+    gradient: "linear-gradient(135deg, #1a1040 0%, #2d1b69 50%, #1a3a4a 100%)",
+    word: "ubiquitous",
+    pos: "adj.",
+    phonetic: "/juːˈbɪk.wɪ.təs/",
+    cn: "无处不在的；普遍存在的",
+    jp: "至る所にある（いたるところにある）；遍在する",
+    en: "Seeming to be everywhere at the same time; very common.",
+    example: "Smartphones have become <span class='highlight'>ubiquitous</span> in modern society."
+  },
+  {
+    id: "ambiguous", group: "toefl",
+    emoji: "🔮",
+    gradient: "linear-gradient(135deg, #1a0a30 0%, #3b1a5e 50%, #1a2040 100%)",
+    word: "ambiguous",
+    pos: "adj.",
+    phonetic: "/æmˈbɪɡ.ju.əs/",
+    cn: "模棱两可的；含糊不清的",
+    jp: "曖昧な（あいまいな）；多義的な",
+    en: "Having more than one possible meaning; not clear.",
+    example: "The politician's <span class='highlight'>ambiguous</span> statement left reporters confused."
+  },
+  {
+    id: "resilient", group: "toefl",
+    emoji: "🌿",
+    gradient: "linear-gradient(135deg, #0a1a15 0%, #1a4a3a 50%, #0a2a20 100%)",
+    word: "resilient",
+    pos: "adj.",
+    phonetic: "/rɪˈzɪl.i.ənt/",
+    cn: "有韧性的；恢复力强的",
+    jp: "回復力のある（かいふくりょくのある）；弾力性のある",
+    en: "Able to recover quickly from difficulties; tough.",
+    example: "Children are often remarkably <span class='highlight'>resilient</span> after traumatic events."
+  },
+  {
+    id: "deteriorate", group: "toefl",
+    emoji: "📉",
+    gradient: "linear-gradient(135deg, #1a0a0a 0%, #4a1a1a 50%, #2a1020 100%)",
+    word: "deteriorate",
+    pos: "v.",
+    phonetic: "/dɪˈtɪr.i.ə.reɪt/",
+    cn: "恶化；变坏；退化",
+    jp: "悪化する（あっかする）；劣化する",
+    en: "To become progressively worse in quality or condition.",
+    example: "Air quality continues to <span class='highlight'>deteriorate</span> in heavily industrialized regions."
+  },
+  {
+    id: "scrutinize", group: "toefl",
+    emoji: "🔍",
+    gradient: "linear-gradient(135deg, #101020 0%, #2a2a5a 50%, #1a1a3a 100%)",
+    word: "scrutinize",
+    pos: "v.",
+    phonetic: "/ˈskruː.tə.naɪz/",
+    cn: "仔细审查；细致检查",
+    jp: "精査する（せいさする）；詳しく調べる",
+    en: "To examine or inspect closely and thoroughly.",
+    example: "Scientists <span class='highlight'>scrutinize</span> every detail of the experimental data."
+  },
+  {
+    id: "plausible", group: "toefl",
+    emoji: "🤔",
+    gradient: "linear-gradient(135deg, #1a1510 0%, #3a3020 50%, #2a2010 100%)",
+    word: "plausible",
+    pos: "adj.",
+    phonetic: "/ˈplɑː.zə.bəl/",
+    cn: "貌似合理的；有道理的",
+    jp: "もっともらしい；妥当な（だとうな）",
+    en: "Seeming reasonable or probable; believable.",
+    example: "She offered a <span class='highlight'>plausible</span> explanation for her absence."
+  },
+  {
+    id: "fluctuate", group: "toefl",
+    emoji: "📊",
+    gradient: "linear-gradient(135deg, #0a1520 0%, #1a3050 50%, #0a2535 100%)",
+    word: "fluctuate",
+    pos: "v.",
+    phonetic: "/ˈflʌk.tʃu.eɪt/",
+    cn: "波动；起伏不定",
+    jp: "変動する（へんどうする）；上下する",
+    en: "To rise and fall irregularly in number or amount.",
+    example: "Oil prices tend to <span class='highlight'>fluctuate</span> with changes in global demand."
+  },
+  {
+    id: "innovative", group: "toefl",
+    emoji: "💡",
+    gradient: "linear-gradient(135deg, #1a1500 0%, #3a3500 50%, #2a2500 100%)",
+    word: "innovative",
+    pos: "adj.",
+    phonetic: "/ˈɪn.ə.veɪ.tɪv/",
+    cn: "创新的；革新的",
+    jp: "革新的な（かくしんてきな）；独創的な",
+    en: "Featuring new methods or ideas; original and creative.",
+    example: "The company is known for its <span class='highlight'>innovative</span> approach to product design."
+  },
+  {
+    id: "prevalent", group: "toefl",
+    emoji: "🌊",
+    gradient: "linear-gradient(135deg, #0a0a1a 0%, #1a2a5a 50%, #0a1a3a 100%)",
+    word: "prevalent",
+    pos: "adj.",
+    phonetic: "/ˈprev.əl.ənt/",
+    cn: "流行的；盛行的；普遍的",
+    jp: "広く行き渡った（ひろくいきわたった）；流行している",
+    en: "Widespread in a particular area or at a particular time.",
+    example: "Misinformation is <span class='highlight'>prevalent</span> on social media platforms."
+  },
+  {
+    id: "substantial", group: "toefl",
+    emoji: "🏗️",
+    gradient: "linear-gradient(135deg, #151015 0%, #302535 50%, #201520 100%)",
+    word: "substantial",
+    pos: "adj.",
+    phonetic: "/səbˈstæn.ʃəl/",
+    cn: "大量的；实质的；重大的",
+    jp: "実質的な（じっしつてきな）；相当な",
+    en: "Of considerable importance, size, or worth.",
+    example: "The project requires a <span class='highlight'>substantial</span> investment of both time and money."
+  },
+
+  // ===== Group 2: 华丽 · Gorgeous =====
+  {
+    id: "magnificent", group: "gorgeous",
+    emoji: "🏰",
+    gradient: "linear-gradient(135deg, #2a1a00 0%, #5a3a10 50%, #3a2500 100%)",
+    word: "magnificent",
+    pos: "adj.",
+    phonetic: "/mæɡˈnɪf.ɪ.sənt/",
+    cn: "壮丽的；宏伟的；华丽的",
+    jp: "壮大な（そうだいな）；壮麗な（そうれいな）",
+    en: "Extremely beautiful, elaborate, or impressive.",
+    example: "The <span class='highlight'>magnificent</span> palace attracted millions of visitors each year."
+  },
+  {
+    id: "splendid", group: "gorgeous",
+    emoji: "🌟",
+    gradient: "linear-gradient(135deg, #1a1000 0%, #4a3800 50%, #2a2000 100%)",
+    word: "splendid",
+    pos: "adj.",
+    phonetic: "/ˈsplen.dɪd/",
+    cn: "辉煌的；壮丽的；极好的",
+    jp: "素晴らしい（すばらしい）；見事な（みごとな）",
+    en: "Magnificent; very impressive; excellent.",
+    example: "The fireworks display was absolutely <span class='highlight'>splendid</span>."
+  },
+  {
+    id: "gorgeous", group: "gorgeous",
+    emoji: "💎",
+    gradient: "linear-gradient(135deg, #1a0a2a 0%, #4a1a5a 50%, #2a1040 100%)",
+    word: "gorgeous",
+    pos: "adj.",
+    phonetic: "/ˈɡɔːr.dʒəs/",
+    cn: "华丽的；绚丽的；极其漂亮的",
+    jp: "豪華な（ごうかな）；とても美しい",
+    en: "Very beautiful and attractive; wonderful.",
+    example: "She wore a <span class='highlight'>gorgeous</span> silk gown to the gala."
+  },
+  {
+    id: "exquisite", group: "gorgeous",
+    emoji: "🦋",
+    gradient: "linear-gradient(135deg, #0a1520 0%, #1a3540 50%, #0a2530 100%)",
+    word: "exquisite",
+    pos: "adj.",
+    phonetic: "/ɪkˈskwɪz.ɪt/",
+    cn: "精美的；精致的；细腻的",
+    jp: "精巧な（せいこうな）；絶妙な（ぜつみょうな）",
+    en: "Extremely beautiful and delicate; intensely felt.",
+    example: "The museum displayed <span class='highlight'>exquisite</span> porcelain from the Ming Dynasty."
+  },
+  {
+    id: "opulent", group: "gorgeous",
+    emoji: "👑",
+    gradient: "linear-gradient(135deg, #1a1500 0%, #3a2a00 50%, #2a1a00 100%)",
+    word: "opulent",
+    pos: "adj.",
+    phonetic: "/ˈɑː.pjə.lənt/",
+    cn: "富丽堂皇的；奢华的；豪华的",
+    jp: "豪勢な（ごうせいな）；贅沢な（ぜいたくな）",
+    en: "Ostentatiously rich and luxurious; lavish.",
+    example: "The hotel lobby was decorated in an <span class='highlight'>opulent</span> style with gold and marble."
+  },
+  {
+    id: "lavish", group: "gorgeous",
+    emoji: "🥂",
+    gradient: "linear-gradient(135deg, #1a0a10 0%, #4a1a2a 50%, #2a1018 100%)",
+    word: "lavish",
+    pos: "adj. / v.",
+    phonetic: "/ˈlæv.ɪʃ/",
+    cn: "奢华的；铺张的；慷慨给予",
+    jp: "贅沢な（ぜいたくな）；惜しみなく与える",
+    en: "Sumptuously rich or elaborate; to give generously.",
+    example: "They hosted a <span class='highlight'>lavish</span> banquet to celebrate the anniversary."
+  },
+  {
+    id: "resplendent", group: "gorgeous",
+    emoji: "🌅",
+    gradient: "linear-gradient(135deg, #2a1000 0%, #5a2a10 50%, #3a1a08 100%)",
+    word: "resplendent",
+    pos: "adj.",
+    phonetic: "/rɪˈsplen.dənt/",
+    cn: "光辉灿烂的；华丽夺目的",
+    jp: "光り輝く（ひかりかがやく）；燦然たる（さんぜんたる）",
+    en: "Dazzling; glittering; shining brilliantly.",
+    example: "The bride looked <span class='highlight'>resplendent</span> in her white lace gown."
+  },
+  {
+    id: "sumptuous", group: "gorgeous",
+    emoji: "🍽️",
+    gradient: "linear-gradient(135deg, #10050a 0%, #3a1520 50%, #200a15 100%)",
+    word: "sumptuous",
+    pos: "adj.",
+    phonetic: "/ˈsʌmp.tʃu.əs/",
+    cn: "奢华的；豪华的；铺张的",
+    jp: "豪華な（ごうかな）；贅を尽くした",
+    en: "Splendid and expensive-looking; luxurious.",
+    example: "The guests were treated to a <span class='highlight'>sumptuous</span> feast of rare delicacies."
+  },
+  {
+    id: "ornate", group: "gorgeous",
+    emoji: "🕌",
+    gradient: "linear-gradient(135deg, #0a1010 0%, #1a3030 50%, #0a2020 100%)",
+    word: "ornate",
+    pos: "adj.",
+    phonetic: "/ɔːrˈneɪt/",
+    cn: "华丽的；装饰华美的；精雕细琢的",
+    jp: "装飾的な（そうしょくてきな）；華美な（かびな）",
+    en: "Made in an intricate shape or decorated with complex patterns.",
+    example: "The cathedral's <span class='highlight'>ornate</span> ceiling took artisans decades to complete."
+  },
+  {
+    id: "grandiose", group: "gorgeous",
+    emoji: "⛩️",
+    gradient: "linear-gradient(135deg, #150a1a 0%, #352050 50%, #201535 100%)",
+    word: "grandiose",
+    pos: "adj.",
+    phonetic: "/ˈɡræn.di.oʊs/",
+    cn: "宏伟的；壮丽的；浮夸的",
+    jp: "壮大な（そうだいな）；大げさな（おおげさな）",
+    en: "Impressive and imposing in appearance or style; extravagant.",
+    example: "The architect proposed a <span class='highlight'>grandiose</span> design for the new concert hall."
+  }
+];
+
+// ===== Routing =====
+function getWordFromURL() {
+  const params = new URLSearchParams(window.location.search);
+  const hash = window.location.hash.replace('#', '');
+  return params.get('word') || hash || null;
+}
+
+// ===== Text-to-Speech =====
+function speak(text) {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = 0.8;
+    u.pitch = 1;
+    window.speechSynthesis.speak(u);
+  }
+}
+
+// ===== Render Functions =====
+function renderCard(wordData, index) {
+  const total = WORDS.length;
+  const prevIdx = (index - 1 + total) % total;
+  const nextIdx = (index + 1) % total;
+  const groupInfo = GROUPS.find(g => g.id === wordData.group);
+
+  return `
+    <div class="card-page">
+      <div class="word-card">
+        <div class="card-image">
+          <div class="gradient-bg" style="background: ${wordData.gradient}"></div>
+          <div class="emoji-icon">${wordData.emoji}</div>
+          ${groupInfo ? `<div class="group-badge">${groupInfo.icon} ${groupInfo.name}</div>` : ''}
+        </div>
+        <div class="card-body">
+          <div class="word-header">
+            <span class="word-english">${wordData.word}</span>
+            <span class="word-pos">${wordData.pos}</span>
+          </div>
+          <div class="word-phonetic">
+            ${wordData.phonetic}
+            <button class="btn-sound" onclick="speak('${wordData.word}')" aria-label="Play pronunciation">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+            </button>
+          </div>
+
+          <div class="def-section def-cn">
+            <div class="def-label"><span class="dot"></span>中文释义</div>
+            <div class="def-text">${wordData.cn}</div>
+          </div>
+
+          <div class="def-section def-jp">
+            <div class="def-label"><span class="dot"></span>日本語</div>
+            <div class="def-text">${wordData.jp}</div>
+          </div>
+
+          <div class="def-section def-en">
+            <div class="def-label"><span class="dot"></span>ENGLISH</div>
+            <div class="def-text">${wordData.en}</div>
+          </div>
+
+          <div class="def-section def-example">
+            <div class="def-label"><span class="dot"></span>EXAMPLE</div>
+            <div class="def-text">${wordData.example}</div>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <span class="card-num">${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}</span>
+          <div class="nav-btns">
+            <button class="nav-btn" onclick="navigateTo('${WORDS[prevIdx].id}')" aria-label="Previous">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <button class="nav-btn" onclick="navigateTo('')" aria-label="Index">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+              </svg>
+            </button>
+            <button class="nav-btn" onclick="navigateTo('${WORDS[nextIdx].id}')" aria-label="Next">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderIndex() {
+  let idx = 0;
+  const groupedHtml = GROUPS.map(group => {
+    const groupWords = WORDS.filter(w => w.group === group.id);
+    const items = groupWords.map(w => {
+      idx++;
+      return `
+      <a class="word-item" onclick="navigateTo('${w.id}')" style="animation-delay: ${idx * 0.04}s">
+        <div class="item-emoji">${w.emoji}</div>
+        <div class="item-info">
+          <div class="item-word">${w.word}</div>
+          <div class="item-meaning">${w.cn}</div>
+        </div>
+        <div class="item-arrow">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </div>
+      </a>`;
+    }).join('');
+
+    return `
+      <div class="group-header" style="animation-delay: ${(idx - groupWords.length) * 0.04}s">
+        <span class="group-icon">${group.icon}</span>
+        <span class="group-name">${group.name}</span>
+        <span class="group-line"></span>
+      </div>
+      ${items}`;
+  }).join('');
+
+  return `
+    <div class="index-page">
+      <div class="index-title">NFC Vocab Cards</div>
+      <div class="index-subtitle">TOEFL 高频词汇 + 华丽主题 · ${WORDS.length} 个单词</div>
+      <div class="word-list">${groupedHtml}</div>
+      <div class="nfc-instructions">
+        <strong>📱 NFC 使用方法：</strong><br><br>
+        1. 准备 NFC 标签（如 NTAG213）<br>
+        2. 使用 NFC Tools App 写入 URL<br>
+        3. 每张标签写入对应的链接，例如：<br>
+        <code>https://你的域名/nfc-vocab-cards.html?word=magnificent</code><br><br>
+        <strong>支持的 word 参数：</strong><br>
+        ${WORDS.map(w => `<code>${w.id}</code>`).join('  ')}
+      </div>
+    </div>
+  `;
+}
+
+// ===== Navigation =====
+function navigateTo(wordId) {
+  if (wordId) {
+    window.location.hash = wordId;
+  } else {
+    window.location.hash = '';
+  }
+  render();
+}
+
+function render() {
+  const app = document.getElementById('app');
+  const wordId = getWordFromURL();
+
+  if (wordId) {
+    const idx = WORDS.findIndex(w => w.id === wordId);
+    if (idx !== -1) {
+      app.innerHTML = renderCard(WORDS[idx], idx);
+      return;
+    }
+  }
+  app.innerHTML = renderIndex();
+}
+
+// ===== Init =====
+window.addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>
